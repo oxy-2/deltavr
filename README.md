@@ -2,7 +2,7 @@
 
 DeltaVR is a open-source headset with its own controllers made for pcvr, with smaller optics than normal fresnels, custom pcbs and 2 cameras for slam tracking
 
-> *please check old_README, this is a short version as requested by "Unknown Gamer", a hackclub reviewer from thirdspace
+> please check old_README, this is a short version as requested by "Unknown Gamer", a hackclub reviewer from thirdspace
 
 ### our headset:
 
@@ -21,6 +21,7 @@ It's almost all custom boards and hardware aside from the microcontroller, camer
 The overarching goal of deltavr was like just a really good headset with inside out SLAM tracking and constellation tracked controllers with  analog triggers on our custom controllers, all under 500** if you have the tools (we got all the way down to 390* actually!)
 
 Oh also in the repo if you wanna see like logs we wrote for every week of the project while in thirdspace then check the /obsidianfiles/ directory, it has all the week folders and hopefully lol well written logs made by all of us with no AI for writing cuz its a tool and that would be stinky.
+
 
 And lastly heres the Youtube video we made abt the project <3
 
@@ -79,17 +80,17 @@ https://youtu.be/ISufVPaX-EE
 ## Features
 
 
-- 2x OV9281 global shutter cameras at 120 fps, combined by a usb hub with the hmd pcb all into one 3.2 gen 2 cable to your pc
+- SLAM tracking with 2 OV9281 cameras mounted on the hmd
 
-- custom hmd pcb, mostly smd (hence the technical users bit)
+- custom hmd pcb, mostly smd except the mcu to make it not too hard or need a microscope
 
-- pseudo pancake optics with 2x fresnels per eye giving better dimensions for just 20 euros for all 4 of the lenses
+- pseudo pancake optics with 2x fresnels per eye giving better dimensions for just 20 euros total
 
-- a big ipd range, accommodating for all possible human ipd ranges that aren't legit 1 in a trillion
+- a similar ipd acommidation to that of stuff like the quest 3
 
-- made to be printed with asa from my own modified ender 3 so like hopefully anyone can print as long as u have an enclosure for the printer, the cushions also are just tpu-lw
+- made to be printed so its split into parts that u can print out of asa and tpu-lw and just glue or melt at the edge together
 
-- steamvr pcvr compatible
+- compatability with steamvr so you can play most pcvr games perfectly fine
 
 - custom controllers as a part of the project unlike other projects with 3rd party controllers
 
@@ -97,30 +98,30 @@ https://youtu.be/ISufVPaX-EE
 
 - tmr joysticks so they never drift and use less battery
 
-- 2 hall effect triggers with an actual analog range for inputs 
+- 2 hall effect triggers per controller with an actual analog range for inputs 
 
-- ir constellation tracked controllers
+- ir constellations to track our controllers
 
 - NRF24L01 on nordic's esb protocol for good range and battery also u.fl support if you want
 
-- under 500 euros if you own the tools, we got all the way down to 390 euros
+- under 500* euros if you own the tools, we got all the way down to 390** (excluding vat and taxes and tools) euros
 
 
 
-> *note: deltavr is still and will for a while still be in development, some of these features aren't ready but all listed are being worked on, also in the future there could be more features.
+> note: deltavr is still and will for a while still be in development, some of these features aren't ready but all listed are being worked on, also in the future there could be more features.
 
 ---
 
 ## Hardware-Overview
 
-Below is a overview of all the hardware specifications of the headset and such, again the old_README file has more thorough explanations.
+Below is a overview of all the hardware specifications of the headset and such, again tho feel free to check the old_README.md file for more thorough explanations.
 
 ---
 ### Headset
 
 The headset uses OV9281 cameras  for SLAM tracking, the cameras and main hmd pcb all connect back to the headset over a usb 3.2 gen 2 hub or individual cables, each of the controllers and the headset pcb have have their own imu and a radio module.
 
-The mechanical design is mainly 3d printed with the exception of 2 5mm stainless steel linear rods, other than that its all asa or for cushions and some flexible parts tpu-lw.
+The mechanical design is mainly 3d printed with the exception of 2 5mm diameter stainless steel linear rods, other than that its all asa and tpu-lw for felxible or cushion parts.
 
 ![hmd front cad](https://github.com/oxy-2/deltavr/blob/main/docs/readme%20images/hmd%20front%20cad.png?raw=true)
 ![headset inside shell cad](https://github.com/oxy-2/deltavr/blob/main/docs/readme%20images/headset%20inside%20cad.png?raw=true)
@@ -130,15 +131,15 @@ The mechanical design is mainly 3d printed with the exception of 2 5mm stainless
 
 The DeltaVR controllers are similar to the headset pcb just they have a tracking constellation and a mosfet to run em, and like a joystick, triggers and buttons, also the controllers use the same radio module as the main pcb, and both use NRF ESB.
 
-> *The tmr sticks and hall effect triggers are there to provide reliable analog input while not dealing with the issues of traditional potentiometer based triggers and sticks like stick drift and wear.
+> The tmr sticks and hall effect triggers are there to provide reliable analog input while not dealing with the issues of traditional potentiometer based triggers and sticks like stick drift and general wear.
 
 ---
 
 ### Optics
 
-We decided on a pair of pseudo pancake lenses, they allow us to offer optics that take a lot less space than a traditional fresnel lens while still providing good visual quality and only costing the price of 2 pairs of fresnels.
+We decided on a pair of pseudo pancake lenses, they allow us to offer optics that take a lot less space than normal fresnel lenses while still providing decent visual quality and only costing the price of 2 pairs of fresnels.
 
-The main reason above all others we went for pseudo pancakes was to have a cheap and also compact optical system, because making a lighter headset means longer sessions are more comfortable, we cant make a bigscreen beyond but something to be maybe similar to a quest 3 was our goal.
+The main reason above all others we went for pseudo pancakes was to have a cheap and also compact optical system, because making a lighter headset means longer sessions are more comfortable, we cant make a bigscreen beyond but something to be maybe similar to a quest 3 or pico 4 was our goal.
 
 ![hmd detailed lens cad](https://github.com/oxy-2/deltavr/blob/main/docs/readme%20images/lens%20detail%20cad.png?raw=true)
 
@@ -152,7 +153,7 @@ Since only the headset's pcb is wired into the pc that means that the controller
 
 ### PCBs
 
-Ima cut it short, i spent a long while figuring out what i wanted and designing the pcbs was one of the first parts, anyways i used the LSMD6SV16X imu, the gt-24 smd version of the nrf24l01, for the leds which are generic ir leds, i used a irlz44n mosfet, as for the triggers they use SS49E hall effect sensors and the buttons are generic and the joystick is a ginfull tmr stick.
+Ima cut it short, i spent a pretty long while figuring out what i wanted and designing the pcbs as that and figuring out a list of parts was what i did first, anyways i used the LSMD6SV16X imu, the gt-24 smd version of the nrf24l01, for the leds which are generic ir leds, i used a irlz44n mosfet, as for the triggers they use SS49E hall effect sensors and the buttons are generic and the joystick is a ginfull tmr stick.
 
 here are the schematics:
 
@@ -189,7 +190,7 @@ It's the same communication thing that smolslimes from slimevr use or the butter
 ### Optical-System
 
 
-Pancake lenses, real ones are very expensive, fresnels arent, u can stack fresnels in a way to make them work as pseudo pancakes, this idea was first seen made by a guy named WalkerDev, check out the article [here](https://hackaday.io/project/187343-the-psuedopancakes).
+Pancake lenses like real ones are very expensive, fresnels arent, u can stack fresnels in a way to make them work as pseudo pancakes, this idea was first seen made by a guy named WalkerDev, check out the article [here](https://hackaday.io/project/187343-the-psuedopancakes).
 
 >*this section was massively cut, check the old_README file for more details.
 
