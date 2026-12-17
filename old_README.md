@@ -12,7 +12,7 @@ DeltaVR is a open-source headset with its own controllers made for pcvr, with sm
 
 ![controller pcb](https://github.com/oxy-2/deltavr/blob/main/docs/readme%20images/controller%20pcb%20front.png?raw=true)
 
-Being a tiny bit more technical I and after the first hundred hours i did alone my 2 friends worked on making an open-source, lightweight PCVR headset built  to be a step up from the hadesvr headset while being more oriented towards technical users due to the smd components, it uses almost all custom hardware aside from the microcontroller, cameras, lenses, screens and drivers, and like linear rods ig, other than that everything is made by us with customs pcbs, and a almost entirely 3d printable design aside from again the ⌀5mm x 160mm stainless steel linear rods, the overarching goal of deltavr was an advanced opensource VR headset with large ipd accommodation, with inside out SLAM tracking and constellation tracked controllers with actually analog triggers on our custom controllers, all under 500 if you have the tools (we got all the way down to 390 actually!)
+Being a tiny bit more technical I and after the first hundred hours i did alone my 2 friends worked on making an open-source, lightweight PCVR headset built  to be a step up from the hadesvr headset while being more oriented towards technical users due to the smd components, it uses almost all custom hardware aside from the microcontroller, cameras, lenses, screens and drivers, and like linear rods ig, other than that everything is made by us with customs pcbs, and a almost entirely 3d printable design aside from again the ⌀5mm x 160mm stainless steel linear rods, the overarching goal of deltavr was an advanced opensource VR headset with large ipd accommodation, with inside out SLAM tracking and constellation tracked controllers with actually analog triggers on our custom controllers, all under 500 if you have the tools (we got all the way down to 390* actually!)
 
 Oh also in the repo if you wanna see like logs we wrote for every week of the project while in thirdspace then check the /obsidianfiles/ directory, it has all the week folders and hopefully lol well written logs made by all of us with no AI for writing cuz its a tool and that would be stinky.
 
@@ -74,15 +74,15 @@ https://youtu.be/ISufVPaX-EE
 
 - 2x OV9281 global shutter cameras at 120 fps, combined by a usb hub with the hmd pcb all into one 3.2 gen 2 cable to your pc
 
-- custom hmd pcb, mostly smd (hence the technical users bit)
+- custom hmd pcb, mostly smd (hence the technical users bit) except the microcontroller for the sake of less tool requirements and also not needing a microscope or such.
 
 - pseudo pancake optics with 2x fresnels per eye giving better dimensions for just 20 euros for all 4 of the lenses
 
 - a big ipd range, accommodating for all possible human ipd ranges that aren't legit 1 in a trillion
 
-- made to be printed with asa from my own modified ender 3 so like hopefully anyone can print as long as u have an enclosure for the printer, the cushions also are just tpu-lw
+- the 3d models are all separate parts to make it easy to print and then you glue them or melt at the edge to put them together, also the headset is recommended to be out of asa for the main body and controllers and tpu-lw for cushions or soft things
 
-- steamvr pcvr compatible
+- steamvr pcvr compatible so you can use it for most pcvr games just fine without needing a bunch of odd apps or stuff 
 
 - custom controllers as a part of the project unlike other projects with 3rd party controllers
 
@@ -90,13 +90,13 @@ https://youtu.be/ISufVPaX-EE
 
 - tmr joysticks so they never drift and use less battery
 
-- 2 hall effect triggers with an actual analog range for inputs 
+- 2 hall effect triggers per controller as a shoulder trigger and a main trigger with an actual analog range for inputs like actual vr controllers sold by companies for their headsets
 
 - ir constellation tracked controllers
 
 - NRF24L01 on nordic's esb protocol for good range and battery also u.fl support if you want
 
-- under 500 euros if you own the tools, we got all the way down to 390 euros
+- under 500 euros if you own the tools, we got all the way down to 390 euros (butttt please be conscious that that price i just said is excluding tools, vat and shipping)
 
 
 
@@ -145,7 +145,7 @@ The inputs for the controllers are:
 
 DeltaVR uses a pair of pseudo pancake lenses, while they have issues and aren't perfect, they allow us to offer optics that take a lot less space than a traditional fresnel lens while still providing good visual quality and only costing the price of 2 pairs of fresnels.
 
-The main reason above all others we went for pseudo pancakes was to have a cheap and also compact optical system, because making a lighter headset means longer sessions are more comfortable, we cant make a bigscreen beyond but something to be maybe similar to a quest 3 was our goal.
+The main reason above all others we went for pseudo pancakes was to have a cheap and also compact optical system, because making a lighter headset means longer sessions are more comfortable, we cant make a bigscreen beyond but something to be maybe similar to a quest 3 or like a pico 4 was our goal.
 
 ![hmd detailed lens cad](https://github.com/oxy-2/deltavr/blob/main/docs/readme%20images/lens%20detail%20cad.png?raw=true)
 
@@ -161,7 +161,7 @@ Since only the headset's pcb is wired into the pc that means that the controller
 
 After i figured out how i wanted to make the headset as a rough sketch in my mind and then on paper i started with the PCBs, i wanted the controller boards when assembled and in use not to drain much battery because that would allow for long play sessions which was a personal gripe i had with the rechargeable batteries i have for my Quest 3's controllers.
 
-So for the PCBs the main thing you choose and that id talk abt here would be what they look like and what components they use, so starting with the controllers they use a mosfet which is wired to the mcu which then gets pulsed rapidly to be able to feed the leds their peak power for a fraction of a second before they turn back off and then on again, basically strobing very fast, the mosfet i chose was a IRLZ44N, the leds were just simple 5mm emitters, the imu i chose was because i made slime trackers before this headset and for slimevr the imu i used in my trackers was a LSM6DSR and it was a great imu so i decided for this to step up to using LSM6DSV16Xs, the choice of sticks and triggers was simple cuz i wanted to have efficient ones that don't wear out, SS49Es are cheap and so is the ginful tmr ps5 replacement stick so i went with those, the last thing is the radio module, the nRF24L01 in the form of the gt-24 smd board, its small, have a antenna plug if u wanna use it and also works well and is cheap, so that was a no brainer.
+So for the PCBs the main thing you choose and that id talk abt here would be what they look like and what components they use, so starting with the controllers they use a mosfet which is wired to the mcu which then gets pulsed rapidly to be able to feed the leds their peak power for a fraction of a second before they turn back off and then on again, basically strobing very fast, the mosfet i chose was a IRLZ44N, the leds were just generic 5mm ir leds, the imu i chose was because i made slime trackers before this headset and for slimevr the imu i used in my trackers was a LSM6DSR and it was a great imu so i decided for this to step up to using LSM6DSV16Xs, the choice of sticks and triggers was simple cuz i wanted to have efficient ones that don't wear out, SS49Es are cheap and so is the ginful tmr ps5 replacement stick so i went with those, the last thing is the radio module, the nRF24L01 in the form of the gt-24 smd board, its small, have a antenna plug if u wanna use it and also works well and is cheap, so that was a no brainer, oh and the controller buttons are cheap generic ones you can get easily.
 
 For the hmd pcb all the choices were the same as for the controllers, just theres a rgb led for status and like no battery.
 
@@ -185,7 +185,7 @@ A run down of all the reasons of the things that were picked and why they were, 
 
 ### Cameras
 
-The OV9281 cameras i chose for this project, namely they have a tiny sensor, the issue with this is finding proper lenses for them is quite the endeavor so the thing is, you can actually just get this camera with great lenses but you'll only find lenses above 90º on ones that output MIPI for some reason, its prolly because of the factories in which they are made but yeah, so now there's an issue either search forever to find the right lens at a good price, spend a fortune on the right lens or figure out how to get your MIPI back to like usb using something like a raspberry pi cm5 or sum.
+The OV9281 cameras i chose for this project, why? well they are the only real affordable option i could find that is 120fps and global shutter also affordable is maybe a stretch, sourcing cameras for this project was such a pain man, anyways about these cameras, namely they have a tiny sensor, the issue with this is finding proper lenses for them is quite the endeavor so the thing is, you can actually just get this camera with great lenses but you'll only find lenses above 90º on ones that output MIPI for some reason, its prolly because of the factories in which they are made but yeah, so now there's an issue either search forever to find the right lens at a good price, spend a fortune on the right lens or figure out how to get your MIPI back to like usb using something like a raspberry pi cm5 or sum.
 
 So what did we do, we found the right lens at a very good price, with one caveat, one small caveat, unless i have it shipped through to a friend and then from the friend to me it will cost hundreds of euros to ship, so that's what we are doing, so we get easy to connect usb cameras with good lenses, all i had to do was a couple write ups on logistics.
 
@@ -195,7 +195,7 @@ So what did we do, we found the right lens at a very good price, with one caveat
 ### Wireless-Communication
 
 
-So like if you're in the know with slimevr you'll understand all this but basically something like an esp32 works over wifi which is good and it works well don't get me wrong but its first and foremost very draining on battery, or at least it is in comparison to what we are using, that being ESB, so basically for controllers you wouldn't want them to run out of battery fast so like ESB is perfect, ESB stands for Enhanced Shock-Burst it's a *sadly* proprietary protocol developed by Nordic for use with their wireless microcontrollers and devices, a basic explanation of what it does would be is that its a 2.4 GHz communication protocol that differs from things like Bluetooth because it has absolutely NO native security and its interference handling is pretty basic, which those two things are both sum Bluetooth does very well, anyways so now the upsides of ESB for us are massive because the latency is like actually non-existent with ESB and along with that the power consumption is so low that for example my nRF52840 pro micro based smolslime vr trackers still turn on even though i charged them literally like multiple months ago, though tbf i don't use them often, but basically they are very efficient is what I'm trying to say.
+So like if you're in the know with slimevr you'll understand all this but basically something like an esp32 works over wifi which is good and it works well don't get me wrong but its first and foremost very draining on battery, or at least it is in comparison to what we are using, that being ESB, so basically for controllers you wouldn't want them to run out of battery fast so like ESB is a awesome little protocol and its actually what used in the newer nrf versions aka smolslime slimevr trackers like the butterfly trackers,  really cool protocol seriously and its perfect for this project, ESB stands for Enhanced Shock-Burst it's a *sadly* proprietary protocol developed by Nordic for use with their wireless microcontrollers and devices, a basic explanation of what it does would be is that its a 2.4 GHz communication protocol that differs from things like Bluetooth because it has absolutely NO native security and its interference handling is pretty basic, which those two things are both sum Bluetooth does very well, anyways so now the upsides of ESB for us are massive because the latency is like actually non-existent with ESB and along with that the power consumption is so low that for example my nRF52840 pro micro based smolslime vr trackers still turn on even though i charged them literally like multiple months ago, though tbf i don't use them often, but basically they are very efficient is what I'm trying to say, oh and also the gt-24 nrf24l01 radio module is a great addition for range and such and lets this protocol really do the best it can in the environments it would be used in aka not under water probably.
 
 
 ---
@@ -211,7 +211,7 @@ I will keep this one short because it's rather big as a actual topic, but basica
 ### Mechanical-Design
 
 
-Last up is the mechanical design, mechanically this headset is pretty simple, we have the displays mounted on linear rods with a tiny bit of grease and then the display mounts have a rack and a pinion is between the racks and connects to a lil thing on the outside though u can just adjust them by moving one display thing inward or outward, the other will do the same cuz they are connected with the racks and pinion, then other than that is the head strap and the adjustable part for it, the adjustable part is again just a rack and pinion system with a big thing on the outside to turn easily and then the head strap needs its flexible parts and cushions which are done with the wonderful TPU-LW filament that eSUN makes which is TPU but its got sum stuff inside it that make it like make tiny tiny bubbles under high heat so like by modulating the nozzle temp on my printer i can get softer and more expanded / bigger parts with higher temps and get normal hard TPU with lower temps, great stuff honestly just look out for clogs.
+Last up is the mechanical design, mechanically this headset is pretty simple, we have the displays mounted on linear rods with a tiny bit of grease and then the display mounts have a rack and a pinion is between the racks and connects to a lil thing on the outside though u can just adjust them by moving one display thing inward or outward, the other will do the same cuz they are connected with the racks and pinion, then other than that is the head strap and the adjustable part for it, the adjustable part is again just a rack and pinion system with a big thing on the outside to turn easily and then the head strap needs its flexible parts and cushions which are done with the wonderful TPU-LW filament that eSUN makes which is TPU but its got sum stuff inside it that make it like make tiny tiny bubbles under high heat so like by modulating the nozzle temp on my printer i can get softer and more expanded / bigger parts with higher temps and get normal hard TPU with lower temps, great stuff honestly just look out for clogs, oh also i picked asa for the fact that I've got experience with it and its very durable and can be acetone vapor smoothed making layer lines go away and as for the linear rods is simply the most efficient way to have it done with a steel rod that's light weight, cuz tbh a rod that has the displays slide along it made of 3d printed plastic would be a shit show afaik.
 
 
 ---
@@ -229,6 +229,10 @@ So firmware, we are actively working on is as I'm writing this, its just very ha
 
 You'll need some nuts and m3 screws and then, well we don't actually have like the headset in person or built yet so its hard to say but basically you'd print all the parts and then fit the display gantry things in and put the rods in and through them then secure the rods in with the rod end stops, then put on the camera mounts and then put the cameras in and screen them into place, then just place the display driver board on the top flat spot on the head strap and screen it in with heat set inserts or like me just heat the screws and shove em in, then lastly put the splitter in at the top inside of the headset shell and plug the displays and driver boards in, then put the usb hub on top and plug everything in and have the hdmi from the driver board and usb 3.2 gen 2 cable from the hub go back to your pc and plug em in and your ready to go!
 
+oh and recently i made two videos for this, check them out here:
+
+- https://youtu.be/DRMIoG74i-c (hmd assembly)
+- https://youtu.be/Ryy1qyBSe_g (controller assembly)
 
 ---
 
@@ -243,7 +247,7 @@ check out the BoM folder in the root of the repo.
 ## Development-Status
 
 
-rn we are working on well i was working on this readme, and we just need to buy and build the headset but before that we are done our controllers, so with v2.0.0 released all we need done is the phyiscal build and like the software and firmware once we have the prototype 
+rn we are working on well i was working on this readme, and we just need to buy and build the headset but before that we are done our controllers, so with v2.0.0 released all we need done is the phyiscal build and like the software and firmware once we have the prototype , but yeah so like uh maybe this project gets funded by us or i transfer it to a program that funds with hackclub and boom then we build the headset and make the software and then viola finish project!
 
 
 ---

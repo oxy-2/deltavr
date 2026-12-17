@@ -38,7 +38,7 @@ and i think thats all but i coulda missed some things, we did a lot a lot lol an
 in short i just had to change a couple things, finalize sourcing for the bom and such and then the bill of tools was from scratch and is basically just, a good iron, hot air soldering machine (or well and 858d is entry level but it dont matter), a hotplate and like some solder wire, some good flux, some solder paste, and all the solder is leaded ofc cuz i luv lead  :drooling emohi:  anyways so like heres a pic of both:
 
 the bom:
-![[bom.png]]
+![[deltavr/obsidian files/week8 thirdspace/rhime7274/bom.png]]
 
 the bot:![[bot.png]]
 
