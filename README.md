@@ -210,6 +210,8 @@ ASA is very durable and good so i chose it for the main body and TPU-LW lets me 
 
 So firmware, we are actively working on is as I'm writing this, its just very hard, we have decided to use renode, renode is amazing but we aren't very good at using it or we are still learning lol, anyways also we are using the Visual System Designer too which is sum i set up but it has like absolutely ZERO documentation as far as i have seen.
 
+The nice!nano nRF52840 firmware for the headset and both controllers (shared drivers, ESB link, IMU fusion, ADS1115, IR constellation, and build script) lives in [`firmware/`](./firmware/README.md).
+
 
 ---
 
