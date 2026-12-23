@@ -1,65 +1,52 @@
 # deltavr firmware
 
-firmware for the deltavr headset and both controllers. all three boards run a nice!nano (nrf52840) and share one driver library under `common/` so pin maps, radio packets, and sensor code stay in sync.
+firmware for the deltavr headset and both controllers. all three boards run a nice!nano (nRF52840), so i put the shared drivers, pin map, and radio structs into `common/` instead of copy-pasting the same code into three folders.
 
-all three targets compile cleanly with `adafruit:nrf52:pca10056` (`--warnings all`) into drag-and-drop `.uf2` images. hardware bench testing will happen once the prototype boards are assembled.
+everything here compiles with `adafruit:nrf52:pca10056` (`--warnings all`, zero warnings) straight into drag-and-drop `.uf2` files. none of it has been flashed to a real deltavr pcb yet since the boards arent built yet, so treat this as the first real bring-up firmware ready for when they land.
 
 ## layout
 
-| path | role |
+| folder | whats in it |
 |---|---|
-| `common/` | shared drivers (`lsm6dsv`, `imu_fusion`, `nrf24`, `ads1115`, `battery`), `pins.h`, `protocol.h`, and shared controller runtime |
-| `headset/` | hmd imu fusion, nrf24 receiver on pipes 1 and 2, ir sync ack payloads, rgb status led, and 120 hz usb telemetry |
-| `controller-left/` | left controller entry point on `ADDR_LEFT` with native pcb axes |
-| `controller-right/` | right controller entry point on `ADDR_RIGHT` with flipped stick x and 180-deg z imu rotation for the mirrored right pcb |
-| `build.ps1` | builds all three targets with `arduino-cli` and converts them to `.uf2` files in `build/` |
+| `common/` | shared library (`lsm6dsv`, `imu_fusion`, `nrf24`, `ads1115`, `battery`, `pins.h`, `protocol.h`) plus the shared controller loop |
+| `headset/` | hmd sketch: imu fusion, nrf24 receiver for left + right, ack sync payloads, rgb status led, and 120 hz usb telemetry |
+| `controller-left/` | left controller wrapper using `ADDR_LEFT` and native pcb axes |
+| `controller-right/` | right controller wrapper using `ADDR_RIGHT` with flipped stick x and a 180-deg z imu rotation for the mirrored pcb |
+| `build.ps1` | builds all three with `arduino-cli` and spits out `.uf2` files into `build/` |
 
 ## pin map
 
-all pin numbers come from the kicad boards in `kicad/`, `kicad controller L/`, and `kicad controller R/`.
+pulled straight from the kicad boards in `kicad/`, `kicad controller L/`, and `kicad controller R/`.
 
-| bus / function | pin | boards | notes |
+| function | pin | boards | notes |
 |---|---|---|---|
-| spi sck / mosi / miso | `P1.15` / `P1.13` / `P0.29` | all | shared by gt-24 nrf24l01+ and lsm6dsv16xtr |
-| nrf24 csn / ce / irq | `P1.11` / `P1.07` / `P1.06` | all | 2 mbps esb, channel 76 (2476 mhz) |
-| imu cs / int1 / int2 | `P0.02` / `P1.01` / `P1.02` | all | lsm6dsv16xtr (`WHO_AM_I = 0x70`) |
-| rgb status led (r / g / b) | `P1.00` / `P0.24` / `P0.22` | headset | 5mm ragb with common pin on gnd via 1k resistors |
-| ads1115 sda / scl | `P0.17` / `P0.20` | controllers | i2c address `0x48` (`AIN0/1` ss49e triggers, `AIN2/3` tmr stick x/y) |
-| buttons f1 / f2 / s1 / joy | `P0.24` / `P1.00` / `P0.11` / `P0.22` | controllers | active low to gnd with internal pull-ups |
-| ir constellation gate | `P0.31` | controllers | irlz44n low-side gate driving 4x 850nm tracking leds |
-| nice!nano 3.3v ldo enable | `P0.13` | all | kept high on boot so external sensors stay powered |
+| spi sck / mosi / miso | `P1.15` / `P1.13` / `P0.29` | all | shared between the GT-24 nRF24L01+ and LSM6DSV16XTR |
+| nrf24 csn / ce / irq | `P1.11` / `P1.07` / `P1.06` | all | 2 mbps esb on channel 76 (2476 mhz) |
+| imu cs / int1 / int2 | `P0.02` / `P1.01` / `P1.02` | all | LSM6DSV16XTR (`WHO_AM_I = 0x70`) |
+| rgb status led (r / g / b) | `P1.00` / `P0.24` / `P0.22` | headset | 5mm ragb led, common on gnd via 1k resistors |
+| ads1115 sda / scl | `P0.17` / `P0.20` | controllers | i2c `0x48` (`AIN0/1` SS49E hall triggers, `AIN2/3` tmr stick x/y) |
+| buttons f1 / f2 / s1 / joy | `P0.24` / `P1.00` / `P0.11` / `P0.22` | controllers | active low to gnd, internal pull-ups |
+| ir constellation gate | `P0.31` | controllers | IRLZ44N low-side gate driving the 4x 850nm leds |
+| 3.3v ldo enable (`EXT_VCC`) | `P0.13` | all | held high on boot so the external sensors stay powered |
 
-## how the pieces talk
+## why things are written the way they are
 
-1. **imu + orientation**: each board samples its lsm6dsv16xtr at 240 hz (+/-8g, +/-2000 dps) over 8 mhz spi and feeds a mahony 6-dof complementary filter. stationary gyro bias is calibrated on boot (or on demand with `cal`).
-2. **controller inputs**: both controllers run a non-blocking 860 sps round-robin read on the ads1115 (`AIN0..AIN3`), auto-center the ginfull tmr stick and ss49e hall baselines at startup, apply deadzones, and debounce the four switches.
-3. **wireless link (esb)**: controllers transmit a 30-byte `ControllerPacket` (scaled quaternion, gyro rates, stick, triggers, buttons, battery percent, crc-16) at 120 hz over the gt-24 nrf24l01+. the headset listens on pipes 1 and 2 and piggybacks a 6-byte `AckSyncPacket` inside every auto-ack with the current frame tick, ir brightness duty, strobe flag, and optional remote recalibration request.
-4. **ir constellation + sleep**: controllers drive `IR_GATE` (`P0.31`) either with pwm or 120 hz strobe pulses aligned to the headset ack tick, shut the ir leds off after 30 seconds without a link or input, and drop into nrf52840 system off (`EXT_VCC` off) after 5 minutes idle on battery (press `S1` to wake).
-5. **usb host link**: the headset outputs a 64-byte `UsbTelemetryFrame` (`0xAA 0x55` sync header + hmd quat/gyro + left and right controller states + crc-16) over usb cdc at 120 hz when binary streaming is enabled (`stream 1`), or accepts plain text commands over 115200 baud serial:
-   - `status` (or `?`): print imu, radio, controller link counts, and quaternion
-   - `stream 1` / `stream 0`: toggle binary usb telemetry output
-   - `cal`: recalibrate headset gyro bias and flag both controllers to recalibrate on their next ack
-   - `ir <0-255>`: set controller ir constellation duty
-   - `strobe 1` / `strobe 0`: toggle exposure-synced ir strobing vs steady pwm
-   - `boot`: reboot into the adafruit uf2 bootloader
-
-## status led (headset)
-
-- solid green: imu ok, both controllers linked
-- cyan: imu ok, one controller linked
-- slow blue pulse: imu ok, waiting for controllers
-- blinking red: imu or nrf24 failed init
+- **imu + fusion (`lsm6dsv`, `imu_fusion`)**: both the hmd and controllers run the LSM6DSV16XTR over 8 mhz spi at 240 hz (+/-8g, +/-2000 dps) and burst-read all 12 bytes at once with `BDU` on so high/low bytes cant tear mid-read. i went with a lightweight mahony filter here cuz it runs fast in float on the cortex-m4f without eating ram, and it pauses gravity correction during hard swings so fast hand motion doesnt pull the horizon. gyro bias zeros itself on boot (or whenever you send `cal`).
+- **radio link (`nrf24`, `protocol.h`)**: controllers send a packed 30-byte `ControllerPacket` (scaled quaternion, gyro rates, stick, triggers, buttons, battery %, crc-16) at 120 hz to match the OV9281 camera rate. i put esb on channel 76 (above normal wi-fi) and backed base tx power down to `-6 dBm` cuz the GT-24 already has an onboard pa/lna and full power at arms length just saturates the receiver. the headset listens on pipes 1 and 2 and tucks a 6-byte `AckSyncPacket` into every auto-ack so both controllers get ir brightness, strobe sync ticks, and remote recalibration flags for free without another radio round-trip.
+- **analog inputs + battery (`ads1115`, `battery`)**: the ADS1115 runs a non-blocking 860 sps round-robin across `AIN0..AIN3` so i2c never stalls the 240 hz imu loop. resting stick center and SS49E baselines auto-calibrate on boot, and the hall math uses `abs(delta)` so it still works whichever pole of the magnet faces the sensor. battery % is read internally off the nRF52840 `VDDHDIV5` saadc channel with a lipo curve, no external divider needed.
+- **ir leds + sleep (`controller_app`)**: `P0.31` drives the IRLZ44N either with steady pwm or 1.8 ms 120 hz strobes locked to the headset ack tick. if a controller loses the headset link and sits untouched for 30 seconds it kills the ir leds, and after 5 minutes on battery it powers down the nrf24, disconnects the spi/i2c pins so nothing back-powers, drops `EXT_VCC`, and goes into nRF52840 system off (press `S1` to wake it back up).
+- **headset usb + status led (`headset.ino`)**: kept `UsbTelemetryFrame` at 64 bytes (`0xAA 0x55` sync + timestamp + hmd quat/gyro + both controllers + crc-16) so it fits in a single full-speed usb packet without splitting. send `stream 1` over 115200 serial to turn on binary streaming, or use the text commands (`status`, `stream 0`, `cal`, `ir <0-255>`, `strobe 0|1`, `boot`) when bench testing. the rgb led shows link state at a glance: solid green = both controllers linked, cyan = one linked, slow blue pulse = waiting, blinking red = imu or nrf24 didnt answer.
 
 ## building and flashing
 
-requires `arduino-cli` (or arduino ide) with the `adafruit:nrf52` board package (`adafruit:nrf52:pca10056`).
+needs `arduino-cli` (or arduino ide) with the `adafruit:nrf52` core (`adafruit:nrf52:pca10056`).
 
 ```powershell
 cd firmware
 .\build.ps1
 ```
 
-to build a single board:
+or just one board:
 
 ```powershell
 .\build.ps1 -Target headset
@@ -67,4 +54,4 @@ to build a single board:
 .\build.ps1 -Target controller-right
 ```
 
-outputs land in `firmware/build/<target>/<target>.uf2`. double-tap reset on the nice!nano (or send `boot` over usb serial) and drag the matching `.uf2` onto the `NICENANO` drive.
+`.uf2` outputs land in `firmware/build/<target>/<target>.uf2`. double-tap reset on the nice!nano (or send `boot` over usb serial) and drag the matching `.uf2` onto `NICENANO`.
